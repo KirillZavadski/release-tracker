@@ -237,7 +237,6 @@
             </form>
         </div>
 
-        <!-- Admin Panel: Users Management (displayed only if user is admin) -->
         {% if user.is_admin %}
         <div class="admin-section" style="margin-top: 24px;">
             <h3>User Management</h3>
@@ -265,7 +264,6 @@
                 }
 
                 users.forEach(u => {
-                    // Не показываем кнопку удаления для текущего залогиненного админа
                     const isCurrent = u.id === {{ user.id }};
                     
                     container.innerHTML += `
@@ -290,7 +288,7 @@
                 });
 
                 if (response.ok) {
-                    loadAllUsers(); // Перезагружаем список
+                    loadAllUsers(); // перезагрузка списка
                 } else {
                     const err = await response.json();
                     alert('Error: ' + (err.error || 'Failed to delete user'));
