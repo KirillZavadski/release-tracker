@@ -8,6 +8,8 @@ from app.models.enums import Status_variable as statuses
 
 db = SQLAlchemy()
 
+from app.models.user import User
+
 class Service(db.Model):
     __tablename__ = 'services'
     
@@ -67,3 +69,24 @@ class Release(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'service_id': self.service_id,
         }
+    
+
+class CalendarEvent(db.Model):
+    __tablename__ = "calendar_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(255), nullable=False)
+    due_date = db.Column(db.Date, nullable=False, index=True)
+
+    assignee_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    assignee = db.relationship("User", foreign_keys=[assignee_id], backref=db.backref("assigned_events", lazy="dynamic"))
+
+    created_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    created_by = db.relationship("User", foreign_keys=[created_by_id])
+
+    event_type = db.Column(db.String(32), nullable=False, default="custom", index=True)
+
+    release_id = db.Column(db.Integer, db.ForeignKey("releases.id", ondelete="CASCADE"), nullable=True, index=True)
+    release = db.relationship("Release", backref=db.backref("calendar_events", cascade="all, delete-orphan"))
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
