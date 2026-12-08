@@ -1,27 +1,67 @@
-from flask import Blueprint, request, jsonify, current_app
-from app.models.models import db, Service, Release
+from datetime import datetime, date
+import traceback
+from flask import request, jsonify, current_app
+from flask_login import login_required, current_user
+
+from app.models.models import db, Service, Release, CalendarEvent
 from app.models.enums import Status_variable as statuses
 from app.procedures.api import api_bp
-from flask_login import login_required, current_user
-import traceback
-from datetime import datetime
 
 
-# api_bp = Blueprint('api', __name__, url_prefix='/api')
+def _to_date(value: date | datetime | None) -> date | None:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    return value
 
-# @api_bp.route('/')
-# def api_index():
-#     return "Fuck. This is start page of api"
+
+def sync_test_deadline_event(
+    release: Release,
+    deadline_value: date | datetime | None,
+    actor_id: int | None = None,
+):
+    existing = CalendarEvent.query.filter_by(
+        release_id=release.id,
+        event_type="deadline",
+    ).first()
+
+    due_date = _to_date(deadline_value)
+
+    if not due_date:
+        if existing:
+            db.session.delete(existing)
+        return
+
+    service = release.service
+    title = f"Дедлайн.{service.name}:{release.version}"
+    assignee_id = service.user_id
+
+    if existing:
+        existing.title = title
+        existing.due_date = due_date
+        existing.assignee_id = assignee_id
+    else:
+        event = CalendarEvent(
+            title=title,
+            due_date=due_date,
+            assignee_id=assignee_id,
+            created_by_id=actor_id,
+            event_type="deadline",
+            release_id=release.id,
+        )
+        db.session.add(event)
+
 
 @api_bp.route('/releases', methods=['GET'])
 def get_releases():
     status_filter = request.args.get('status')
-    
+
     release_data = db.select(Release)
-    
+
     if status_filter:
         release_data = release_data.filter_by(status=status_filter)
-        
+
     releases = db.session.execute(release_data).scalars().all()
     return jsonify([release.to_dict() for release in releases]), 200
 
@@ -47,7 +87,7 @@ def create_release():
         version=version,
         changelog=data.get('changelog'),
         status=statuses.DRAFT,
-        deadline=None
+        deadline=None,
     )
 
     db.session.add(new_release)
@@ -56,7 +96,7 @@ def create_release():
     return jsonify(new_release.to_dict()), 201
 
 
-@api_bp.route('/services/<int:service_id>/releases', methods=['GET']) # get releases by service
+@api_bp.route('/services/<int:service_id>/releases', methods=['GET'])  # get releases by service
 @login_required
 def get_releases_by_service(service_id):
     try:
@@ -68,29 +108,29 @@ def get_releases_by_service(service_id):
             service = db.session.execute(
                 db.select(Service).filter_by(id=service_id, user_id=current_user.id)
             ).scalar_one_or_none()
-        
+
         if not service:
             return jsonify({'error': 'Сервис не найден'}), 404
-            
+
         releases = [release.to_dict() for release in service.releases]
         return jsonify(releases), 200
-        
+
     except Exception as e:
         current_app.logger.error(traceback.format_exc())
-        
+
         error_msg = f"{type(e).__name__}: {str(e)}"
         return jsonify({'error': error_msg}), 500
-    
 
-def parse_deadline(raw_deadline) -> datetime | None: # chenge date format
+
+def parse_deadline(raw_deadline) -> datetime | None:  # change date format
     if not raw_deadline or not isinstance(raw_deadline, str):
         return None
 
     cleaned = raw_deadline.strip()
     formats = (
-        '%d.%m.%Y %H:%M',   
+        '%d.%m.%Y %H:%M',
         '%d.%m.%Y %H:%M:%S',
-        '%Y-%m-%dT%H:%M',  
+        '%Y-%m-%dT%H:%M',
         '%Y-%m-%d %H:%M',
         '%Y-%m-%dT%H:%M:%S',
     )
@@ -100,6 +140,7 @@ def parse_deadline(raw_deadline) -> datetime | None: # chenge date format
         except ValueError:
             continue
     return None
+
 
 @api_bp.route('/releases/<int:release_id>/status', methods=['PATCH'])
 @login_required
@@ -118,7 +159,7 @@ def update_release_status(release_id):
 
     target_status = next(
         (s for s in statuses if s.value == cleaned_status or s.value.upper() == cleaned_status.upper()),
-        None
+        None,
     )
 
     if target_status is None:
@@ -145,6 +186,13 @@ def update_release_status(release_id):
         release.deadline = None
 
     release.status = target_status
+
+    sync_test_deadline_event(
+        release=release,
+        deadline_value=release.deadline if target_status == statuses.TESTING else None,
+        actor_id=current_user.id,
+    )
+
     db.session.commit()
 
     return jsonify(release.to_dict()), 200
@@ -153,10 +201,18 @@ def update_release_status(release_id):
 @api_bp.route('/releases/<int:release_id>', methods=['DELETE'])
 def delete_release(release_id):
     release = db.get_or_404(Release, release_id)
-    
+
+    sync_test_deadline_event(
+        release=release,
+        deadline_value=None,
+        actor_id=getattr(current_user, 'id', None),
+    )
+
     db.session.delete(release)
     db.session.commit()
-    
+
     return jsonify({
         'message': f'Релиз с ID {release_id} успешно удален'
     }), 200
+
+

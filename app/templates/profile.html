@@ -80,16 +80,26 @@
         }
 
         /* Profile card container */
-        .profile-card {
+        .profile-card,
+        .admin-section,
+        .calendar-section {
             background-color: var(--card-bg);
             border-radius: 16px;
             padding: 30px;
             border: 1px solid var(--border-color);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
             width: 100%;
-            max-width: 500px;
             margin: 0 auto 24px auto;
             box-sizing: border-box;
+        }
+
+        .profile-card,
+        .admin-section {
+            max-width: 500px;
+        }
+
+        .calendar-section {
+            max-width: 900px;
         }
 
         .profile-row {
@@ -132,6 +142,24 @@
             border: 1px solid #dbe5d5;
         }
 
+        .badge-deadline {
+            background-color: #fff6ea;
+            color: #b86b19;
+            border: 1px solid #f4dcb9;
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+
+        .badge-custom {
+            background-color: #f2f5f0;
+            color: var(--accent-hover);
+            border: 1px solid #dbe5d5;
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+
         /* Logout button */
         .logout-btn {
             background-color: #d9534f;
@@ -151,22 +179,10 @@
             background-color: #c9302c;
         }
 
-        /* Admin users management section */
-        .admin-section {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 30px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            width: 100%;
-            max-width: 500px;
-            margin: 0 auto;
-            box-sizing: border-box;
-        }
-
-        .admin-section h3 {
+        .admin-section h3,
+        .calendar-title {
             margin-top: 0;
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             color: #3d3d3d;
             margin-bottom: 16px;
         }
@@ -201,6 +217,277 @@
 
         .delete-user-btn:hover {
             background-color: #fdf2f2;
+        }
+
+        /* Calendar styles */
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cal-btn {
+            background-color: #eeebe3;
+            color: var(--text-color);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .cal-btn:hover {
+            background-color: #e3e0db;
+        }
+
+        .cal-btn.primary {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .cal-btn.primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .current-month-label {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #3d3d3d;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .cal-weekday {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            padding-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .cal-day {
+            min-height: 76px;
+            background-color: #faf9f6;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s, border-color 0.2s, background-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .cal-day:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .cal-day.empty {
+            background-color: transparent;
+            border-color: transparent;
+            cursor: default;
+        }
+
+        .cal-day.empty:hover {
+            transform: none;
+            border-color: transparent;
+        }
+
+        .cal-day.has-events {
+            background-color: #f2f5f0;
+            border-color: var(--accent-color);
+            box-shadow: inset 0 0 0 1px rgba(141, 164, 126, 0.35);
+        }
+
+        .cal-day.is-today .day-number {
+            background-color: #3d3d3d;
+            color: #fff;
+        }
+
+        .day-number {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #3d3d3d;
+        }
+
+        .day-events-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .event-pill {
+            font-size: 0.75rem;
+            line-height: 1.25;
+            padding: 3px 6px;
+            border-radius: 6px;
+            background-color: var(--accent-color);
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-pill.deadline {
+            background-color: #d48c3a;
+        }
+
+        .event-pill.more-pill {
+            background-color: #e6e2d8;
+            color: #4a4a4a;
+            font-weight: 500;
+        }
+
+        /* Admin create event form */
+        .admin-event-form {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.2fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field label {
+            font-size: 0.8rem;
+            color: #777;
+            font-weight: 500;
+        }
+
+        .form-field input,
+        .form-field select {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background-color: #faf9f6;
+            color: var(--text-color);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #3d3d3d;
+        }
+
+        .modal-close {
+            background: #eeebe3;
+            border: none;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        .modal-events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .modal-event-item {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background-color: #faf9f6;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-event-title {
+            font-weight: 600;
+            color: #3d3d3d;
+            margin-bottom: 6px;
+            word-break: break-word;
+        }
+
+        .modal-event-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        @media (max-width: 760px) {
+            .admin-event-form {
+                grid-template-columns: 1fr;
+            }
+            .cal-day {
+                min-height: 62px;
+                padding: 6px;
+            }
         }
     </style>
 </head>
@@ -237,8 +524,56 @@
             </form>
         </div>
 
+        <!-- Event Calendar (available to every user) -->
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h3 class="calendar-title" style="margin-bottom: 0;">Event Calendar</h3>
+                <div class="calendar-nav">
+                    <button type="button" class="cal-btn" id="prevMonthBtn">←</button>
+                    <div class="current-month-label" id="currentMonthLabel"></div>
+                    <button type="button" class="cal-btn" id="nextMonthBtn">→</button>
+                    <button type="button" class="cal-btn" id="todayBtn">Today</button>
+                </div>
+            </div>
+
+            <div class="calendar-grid" id="calendarWeekdays">
+                <div class="cal-weekday">Пн</div>
+                <div class="cal-weekday">Вт</div>
+                <div class="cal-weekday">Ср</div>
+                <div class="cal-weekday">Чт</div>
+                <div class="cal-weekday">Пт</div>
+                <div class="cal-weekday">Сб</div>
+                <div class="cal-weekday">Вс</div>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid" style="margin-top: 6px;"></div>
+
+            {% if user.is_admin %}
+            <form class="admin-event-form" id="createEventForm">
+                <div class="form-field">
+                    <label for="eventTitleInput">Название события</label>
+                    <input type="text" id="eventTitleInput" name="title" placeholder="Например: Проверка релиза v1.2" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="eventDateInput">Дата исполнения</label>
+                    <input type="date" id="eventDateInput" name="due_date" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="eventAssigneeSelect">Исполнитель</label>
+                    <select id="eventAssigneeSelect" name="assignee_id" required>
+                        <option value="{{ user.id }}">{{ user.username }} (Вы)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="cal-btn primary" style="height: 40px;">Добавить</button>
+            </form>
+            {% endif %}
+        </div>
+
         {% if user.is_admin %}
-        <div class="admin-section" style="margin-top: 24px;">
+        <div class="admin-section" style="margin-top: 0;">
             <h3>User Management</h3>
             <div class="user-list" id="usersListContainer">
                 <div style="color: #888; font-size: 0.9rem;">Loading users...</div>
@@ -247,16 +582,242 @@
         {% endif %}
     </div>
 
+    <!-- Day details modal -->
+    <div class="modal-backdrop" id="dayModal" onclick="handleBackdropClick(event)">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4 id="modalDateTitle">События за день</h4>
+                <button type="button" class="modal-close" onclick="closeDayModal()">✕</button>
+            </div>
+            <div class="modal-events-list" id="modalEventsList"></div>
+        </div>
+    </div>
+
     <script>
+        const IS_ADMIN = {{ 'true' if user.is_admin else 'false' }};
+        const CURRENT_USER_ID = {{ user.id }};
+        const CURRENT_USERNAME = {{ user.username | tojson }};
+
+        const MONTH_NAMES = [
+            'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+        ];
+
+        let viewYear = new Date().getFullYear();
+        let viewMonth = new Date().getMonth() + 1; // 1..12
+        let monthEvents = [];
+
+        function formatDateKey(year, month, day) {
+            return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function getTodayKey() {
+            const now = new Date();
+            return formatDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        }
+
+        async function loadMonthEvents() {
+            try {
+                const resp = await fetch(`/api/calendar/events?year=${viewYear}&month=${viewMonth}`);
+                if (!resp.ok) throw new Error('Failed to fetch calendar events');
+                monthEvents = await resp.json();
+            } catch (err) {
+                console.error(err);
+                monthEvents = [];
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const label = document.getElementById('currentMonthLabel');
+            const grid = document.getElementById('calendarGrid');
+            label.textContent = `${MONTH_NAMES[viewMonth - 1]} ${viewYear}`;
+            grid.innerHTML = '';
+
+            // Monday = 0 .. Sunday = 6
+            const firstDayJs = new Date(viewYear, viewMonth - 1, 1).getDay();
+            const startOffset = (firstDayJs + 6) % 7;
+            const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+            const todayKey = getTodayKey();
+
+            const eventsByDate = {};
+            for (const ev of monthEvents) {
+                if (!eventsByDate[ev.due_date]) {
+                    eventsByDate[ev.due_date] = [];
+                }
+                eventsByDate[ev.due_date].push(ev);
+            }
+
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'cal-day empty';
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = formatDateKey(viewYear, viewMonth, day);
+                const dayEvents = eventsByDate[dateKey] || [];
+                const cell = document.createElement('div');
+
+                cell.className = 'cal-day';
+                if (dayEvents.length > 0) cell.classList.add('has-events');
+                if (dateKey === todayKey) cell.classList.add('is-today');
+
+                const topRow = document.createElement('div');
+                topRow.innerHTML = `<span class="day-number">${day}</span>`;
+                cell.appendChild(topRow);
+
+                if (dayEvents.length > 0) {
+                    const preview = document.createElement('div');
+                    preview.className = 'day-events-preview';
+
+                    dayEvents.slice(0, 2).forEach(ev => {
+                        const pill = document.createElement('div');
+                        pill.className = `event-pill ${ev.event_type === 'deadline' ? 'deadline' : ''}`;
+                        pill.textContent = ev.title;
+                        preview.appendChild(pill);
+                    });
+
+                    if (dayEvents.length > 2) {
+                        const more = document.createElement('div');
+                        more.className = 'event-pill more-pill';
+                        more.textContent = `+ещё ${dayEvents.length - 2}`;
+                        preview.appendChild(more);
+                    }
+
+                    cell.appendChild(preview);
+                }
+
+                cell.addEventListener('click', () => openDayModal(dateKey, dayEvents));
+                grid.appendChild(cell);
+            }
+        }
+
+        function openDayModal(dateKey, dayEvents) {
+            const modal = document.getElementById('dayModal');
+            const titleEl = document.getElementById('modalDateTitle');
+            const listEl = document.getElementById('modalEventsList');
+
+            const [y, m, d] = dateKey.split('-');
+            titleEl.textContent = `События за ${d}.${m}.${y}`;
+            listEl.innerHTML = '';
+
+            if (!dayEvents || dayEvents.length === 0) {
+                listEl.innerHTML = '<div style="color: #888; font-size: 0.9rem;">На этот день событий нет.</div>';
+            } else {
+                dayEvents.forEach(ev => {
+                    const item = document.createElement('div');
+                    item.className = 'modal-event-item';
+
+                    const badgeHtml = ev.event_type === 'deadline'
+                        ? '<span class="badge-deadline">Дедлайн</span>'
+                        : '<span class="badge-custom">Событие</span>';
+
+                    item.innerHTML = `
+                        <div class="modal-event-title">${escapeHtml(ev.title)}</div>
+                        <div class="modal-event-meta">
+                            <span>Исполнитель: <strong>${escapeHtml(ev.assignee_name || '—')}</strong></span>
+                            ${badgeHtml}
+                        </div>
+                    `;
+                    listEl.appendChild(item);
+                });
+            }
+
+            modal.classList.add('open');
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModal').classList.remove('open');
+        }
+
+        function handleBackdropClick(event) {
+            if (event.target.id === 'dayModal') {
+                closeDayModal();
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+            viewMonth -= 1;
+            if (viewMonth < 1) {
+                viewMonth = 12;
+                viewYear -= 1;
+            }
+            loadMonthEvents();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+            viewMonth += 1;
+            if (viewMonth > 12) {
+                viewMonth = 1;
+                viewYear += 1;
+            }
+            loadMonthEvents();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', () => {
+            const now = new Date();
+            viewYear = now.getFullYear();
+            viewMonth = now.getMonth() + 1;
+            loadMonthEvents();
+        });
+
         {% if user.is_admin %}
+        document.getElementById('eventDateInput').value = getTodayKey();
+
+        document.getElementById('createEventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('eventTitleInput').value.trim();
+            const dueDate = document.getElementById('eventDateInput').value;
+            const assigneeId = document.getElementById('eventAssigneeSelect').value;
+
+            try {
+                const resp = await fetch('/api/calendar/events', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: title,
+                        due_date: dueDate,
+                        assignee_id: Number(assigneeId)
+                    })
+                });
+
+                const data = await resp.json();
+                if (!resp.ok) {
+                    alert('Ошибка: ' + (data.error || 'Не удалось создать событие'));
+                    return;
+                }
+
+                document.getElementById('eventTitleInput').value = '';
+                const [y, m] = dueDate.split('-').map(Number);
+                viewYear = y;
+                viewMonth = m;
+                await loadMonthEvents();
+            } catch (err) {
+                console.error(err);
+                alert('Сетевая ошибка при создании события');
+            }
+        });
+
         async function loadAllUsers() {
             try {
                 const response = await fetch('/users');
                 if (!response.ok) throw new Error('Failed to load users');
-                
+
                 const users = await response.json();
                 const container = document.getElementById('usersListContainer');
+                const selectEl = document.getElementById('eventAssigneeSelect');
+
                 container.innerHTML = '';
+                selectEl.innerHTML = '';
 
                 if (!users || users.length === 0) {
                     container.innerHTML = '<div style="color: #888; font-size: 0.9rem;">No users found.</div>';
@@ -264,12 +825,17 @@
                 }
 
                 users.forEach(u => {
-                    const isCurrent = u.id === {{ user.id }};
-                    
+                    const isCurrent = u.id === CURRENT_USER_ID;
+
+                    const option = document.createElement('option');
+                    option.value = u.id;
+                    option.textContent = isCurrent ? `${u.username} (Вы)` : u.username;
+                    selectEl.appendChild(option);
+
                     container.innerHTML += `
                         <div class="user-item">
-                            <span><strong>${u.username}</strong> ${isCurrent ? '(You)' : ''}</span>
-                            ${!isCurrent ? `<button class="delete-user-btn" onclick="deleteUser(${u.id}, '${u.username}')">Delete</button>` : ''}
+                            <span><strong>${escapeHtml(u.username)}</strong> ${isCurrent ? '(You)' : ''}</span>
+                            ${!isCurrent ? `<button class="delete-user-btn" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}')">Delete</button>` : ''}
                         </div>
                     `;
                 });
@@ -288,7 +854,7 @@
                 });
 
                 if (response.ok) {
-                    loadAllUsers(); // перезагрузка списка
+                    loadAllUsers();
                 } else {
                     const err = await response.json();
                     alert('Error: ' + (err.error || 'Failed to delete user'));
@@ -301,6 +867,8 @@
 
         loadAllUsers();
         {% endif %}
+
+        loadMonthEvents();
     </script>
 </body>
 </html>

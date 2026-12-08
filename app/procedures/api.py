@@ -10,3 +10,4 @@ def api_index():
 
 from app.procedures import services
 from app.procedures import releases
+from app.procedures import calendar
