@@ -47,10 +47,9 @@
             align-items: center;
             justify-content: space-between;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
 
-        /* Back button */
         .back-btn {
             background-color: #eeebe3;
             color: var(--text-color);
@@ -68,7 +67,6 @@
             background-color: #e3e0db;
         }
 
-        /* Title in the center */
         .app-title {
             font-size: 1.3rem;
             font-weight: 600;
@@ -77,7 +75,6 @@
             letter-spacing: -0.5px;
         }
 
-        /* Button + New Release */
         .new-btn {
             background-color: var(--accent-color);
             color: white;
@@ -94,7 +91,31 @@
             background-color: var(--accent-hover);
         }
 
-        /* Deadline alert banner */
+        /* Tabs bar */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #fff;
+        }
+
         .deadline-alert {
             display: none;
             background-color: #fff4e5;
@@ -107,16 +128,16 @@
             line-height: 1.45;
         }
 
-        /* Releases list container */
-        .releases-list {
+        .releases-list,
+        .bugs-list {
             display: flex;
             flex-direction: column;
             gap: 12px;
             flex: 1;
         }
 
-        /* Release card */
-        .release-card {
+        .release-card,
+        .bug-card {
             background-color: var(--card-bg);
             border-radius: 14px;
             padding: 18px 24px;
@@ -129,18 +150,21 @@
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .release-card:hover {
+        .release-card:hover,
+        .bug-card:hover {
             transform: translateY(-1px);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
         }
 
-        .release-info h4 {
+        .release-info h4,
+        .bug-info h4 {
             margin: 0 0 6px 0;
             font-size: 1.1rem;
             color: #3d3d3d;
         }
 
-        .release-info p {
+        .release-info p,
+        .bug-info p {
             margin: 4px 0;
             font-size: 0.9rem;
             color: #666;
@@ -156,9 +180,16 @@
             font-weight: 600;
         }
 
-        .release-time {
+        .release-time,
+        .bug-meta {
             font-size: 0.8rem !important;
-            color: #999 !important;
+            color: #888 !important;
+        }
+
+        .bug-warning {
+            font-size: 0.84rem !important;
+            color: #a15200 !important;
+            font-weight: 500;
         }
 
         .status-badge {
@@ -191,6 +222,7 @@
             align-items: center;
             gap: 8px;
             flex-shrink: 0;
+            flex-wrap: wrap;
         }
 
         .status-btn {
@@ -204,9 +236,14 @@
             transition: background 0.2s, border-color 0.2s;
         }
 
-        .status-btn:hover {
+        .status-btn:hover:not(:disabled) {
             background-color: #f5f3ef;
             border-color: #d1cfc7;
+        }
+
+        .status-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         .delete-btn {
@@ -222,6 +259,41 @@
 
         .delete-btn:hover {
             background-color: #fdf2f2;
+        }
+
+        /* Bugs toolbar */
+        .bugs-toolbar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .bugs-filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .bugs-filter-group label {
+            font-size: 0.88rem;
+            color: #666;
+        }
+
+        .bugs-filter-group select {
+            padding: 7px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #faf9f6;
+            color: var(--text-color);
+            font-size: 0.9rem;
         }
 
         /* Modal window */
@@ -244,7 +316,7 @@
             padding: 24px;
             border-radius: 16px;
             width: 100%;
-            max-width: 380px;
+            max-width: 400px;
             border: 1px solid var(--border-color);
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             box-sizing: border-box;
@@ -265,21 +337,29 @@
         }
 
         .modal input,
-        .modal select {
+        .modal select,
+        .modal textarea {
             width: 100%;
             padding: 10px 14px;
             margin-bottom: 12px;
             border: 1px solid var(--border-color);
             border-radius: 8px;
             font-size: 0.95rem;
+            font-family: inherit;
             background-color: #faf9f6;
             color: var(--text-color);
             box-sizing: border-box;
             outline: none;
         }
 
+        .modal textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
         .modal input:focus,
-        .modal select:focus {
+        .modal select:focus,
+        .modal textarea:focus {
             border-color: var(--accent-color);
             background-color: #fff;
         }
@@ -335,23 +415,41 @@
 <body>
 
     <div class="main-container">
-        <!-- Top navigation panel -->
         <div class="top-nav">
             <a href="/" class="back-btn">← Back</a>
-            <h1 class="app-title">Releases</h1>
-            <button class="new-btn" onclick="openCreateModal()">+ New Release</button>
+            <h1 class="app-title" id="pageTitle">Releases</h1>
+            <button class="new-btn" id="primaryActionBtn" onclick="openCreateModal()">+ New Release</button>
         </div>
 
-        <!-- Deadline warning banner -->
+        <div class="tabs-bar">
+            <button class="tab-btn active" id="tabReleasesBtn" onclick="switchTab('releases')">Releases</button>
+            <button class="tab-btn" id="tabBugsBtn" onclick="switchTab('bugs')">Bugs</button>
+        </div>
+
         <div class="deadline-alert" id="deadlineAlert"></div>
 
-        <!-- Releases list -->
-        <div class="releases-list" id="releasesList">
-            <div class="empty-state">Loading releases...</div>
+        <div id="releasesSection">
+            <div class="releases-list" id="releasesList">
+                <div class="empty-state">Loading releases...</div>
+            </div>
+        </div>
+
+        <div id="bugsSection" style="display: none;">
+            <div class="bugs-toolbar">
+                <div class="bugs-filter-group">
+                    <label for="bugReleaseFilter">Release:</label>
+                    <select id="bugReleaseFilter" onchange="renderBugs()">
+                        <option value="">All releases in service</option>
+                    </select>
+                </div>
+                <div class="bug-meta" id="bugsCountLabel">Bugs: 0</div>
+            </div>
+            <div class="bugs-list" id="bugsList">
+                <div class="empty-state">Loading bugs...</div>
+            </div>
         </div>
     </div>
 
-    <!-- Create Release Modal -->
     <div class="modal-overlay" id="createModalOverlay">
         <div class="modal">
             <h3>New Release</h3>
@@ -364,7 +462,26 @@
         </div>
     </div>
 
-    <!-- Change Status Modal -->
+    <div class="modal-overlay" id="createBugModalOverlay">
+        <div class="modal">
+            <h3>New Bug</h3>
+            <label class="field-label" for="bugTitle">Title</label>
+            <input type="text" id="bugTitle" placeholder="Short bug summary">
+
+            <label class="field-label" for="bugDescription">Description</label>
+            <textarea id="bugDescription" placeholder="Details (optional)"></textarea>
+
+            <label class="field-label" for="bugReleaseSelect">Release</label>
+            <select id="bugReleaseSelect">
+                <option value="">No release</option>
+            </select>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeCreateBugModal()">Cancel</button>
+                <button class="btn-submit" onclick="createBug()">Create</button>
+            </div>
+        </div>
+    </div>
     <div class="modal-overlay" id="statusModalOverlay">
         <div class="modal">
             <h3>Change Status</h3>
@@ -393,8 +510,12 @@
         const SERVICE_ID = {{ service_id }};
         const IS_ADMIN = {{ 'true' if is_admin|default(false) else 'false' }};
 
+        const BUG_STATUS_FLOW = ['OPEN', 'IN_PROGRESS', 'IN_TESTING', 'FIXED', 'CLOSED'];
+
+        let activeTab = 'releases';
         let currentEditingReleaseId = null;
         let releasesCache = [];
+        let bugsCache = [];
 
         function escapeHtml(text) {
             return String(text ?? '')
@@ -403,6 +524,38 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const isReleases = tab === 'releases';
+
+            document.getElementById('tabReleasesBtn').classList.toggle('active', isReleases);
+            document.getElementById('tabBugsBtn').classList.toggle('active', !isReleases);
+            document.getElementById('releasesSection').style.display = isReleases ? 'block' : 'none';
+            document.getElementById('bugsSection').style.display = isReleases ? 'none' : 'block';
+            document.getElementById('pageTitle').textContent = isReleases ? 'Releases' : 'Release Bugs';
+
+            const primaryBtn = document.getElementById('primaryActionBtn');
+            if (isReleases) {
+                primaryBtn.textContent = '+ New Release';
+                primaryBtn.onclick = openCreateModal;
+            } else {
+                primaryBtn.textContent = '+ New Bug';
+                primaryBtn.onclick = openCreateBugModal;
+                loadBugs();
+            }
+        }
+
+        function openBugsForRelease(releaseId) {
+            switchTab('bugs');
+            const filterSelect = document.getElementById('bugReleaseFilter');
+            filterSelect.value = String(releaseId);
+            renderBugs();
+        }
+
+        function getReleaseBugs(releaseId) {
+            return bugsCache.filter(b => Number(b.release_id) === Number(releaseId));
         }
 
         function isDeadlineReached(release) {
@@ -436,11 +589,6 @@
             alertEl.style.display = 'block';
         }
 
-        function formatDateTimeRu(dateObj) {
-            const pad = n => String(n).padStart(2, '0');
-            return `${pad(dateObj.getDate())}.${pad(dateObj.getMonth() + 1)}.${dateObj.getFullYear()} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
-        }
-
         function datetimeLocalToRuString(localValue) {
             if (!localValue) return '';
             const [datePart, timePart] = localValue.split('T');
@@ -450,55 +598,161 @@
             return `${day}.${month}.${year} ${timeClean}`;
         }
 
-        async function loadReleases() {
+        function populateReleaseSelects() {
+            const filterSelect = document.getElementById('bugReleaseFilter');
+            const modalSelect = document.getElementById('bugReleaseSelect');
+            const currentFilter = filterSelect.value;
+
+            filterSelect.innerHTML = '<option value="">All releases in service</option>';
+            modalSelect.innerHTML = '<option value="">No release</option>';
+
+            releasesCache.forEach(rel => {
+                const label = `${rel.version || 'Release #' + rel.id} (${String(rel.status || '').toUpperCase()})`;
+                filterSelect.innerHTML += `<option value="${rel.id}">${escapeHtml(label)}</option>`;
+                modalSelect.innerHTML += `<option value="${rel.id}">${escapeHtml(label)}</option>`;
+            });
+
+            if (currentFilter && releasesCache.some(r => String(r.id) === currentFilter)) {
+                filterSelect.value = currentFilter;
+            }
+        }
+
+        async function loadBugs() {
             try {
-                const response = await fetch(`${API_URL}/services/${SERVICE_ID}/releases`);
-                const releases = await response.json();
-                releasesCache = Array.isArray(releases) ? releases : [];
+                const response = await fetch(`${API_URL}/bugs?service_id=${SERVICE_ID}`);
+                const data = await response.json();
+                bugsCache = Array.isArray(data.bugs) ? data.bugs : (Array.isArray(data) ? data : []);
+                renderBugs();
+                if (activeTab === 'releases') {
+                    renderReleases();
+                }
+            } catch (error) {
+                console.error('Error loading bugs:', error);
+                document.getElementById('bugsList').innerHTML = '<div class="empty-state" style="color: #d9534f;">Failed to load bugs</div>';
+            }
+        }
 
-                renderDeadlineBanner(releasesCache);
+        function renderBugs() {
+            const listEl = document.getElementById('bugsList');
+            const countEl = document.getElementById('bugsCountLabel');
+            const selectedReleaseId = document.getElementById('bugReleaseFilter').value;
 
-                const listElement = document.getElementById('releasesList');
-                listElement.innerHTML = '';
+            const filtered = selectedReleaseId
+                ? bugsCache.filter(b => String(b.release_id) === selectedReleaseId)
+                : bugsCache;
 
-                if (releasesCache.length === 0) {
-                    listElement.innerHTML = '<div class="empty-state">No releases yet for this service. Click «+ New Release» to add one.</div>';
-                    return;
+            countEl.textContent = `Bugs: ${filtered.length}`;
+            listEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No bugs found for this filter.</div>';
+                return;
+            }
+
+            filtered.forEach(bug => {
+                const statusUpper = String(bug.status || 'OPEN').toUpperCase();
+                const idx = BUG_STATUS_FLOW.indexOf(statusUpper);
+                const nextStatus = idx >= 0 && idx + 1 < BUG_STATUS_FLOW.length ? BUG_STATUS_FLOW[idx + 1] : null;
+                const rel = releasesCache.find(r => Number(r.id) === Number(bug.release_id));
+                const relText = rel ? `${rel.version}` : (bug.release_id ? `#${bug.release_id}` : 'Unassigned');
+
+                const nextBtnHtml = nextStatus
+                    ? `<button class="status-btn" onclick="advanceBugStatus(${bug.id}, '${nextStatus}')">→ ${escapeHtml(nextStatus)}</button>`
+                    : '';
+
+                const detachBtnHtml = bug.release_id
+                    ? `<button class="status-btn" onclick="detachBugFromRelease(${bug.id})">Unlink release</button>`
+                    : '';
+
+                listEl.innerHTML += `
+                    <div class="bug-card">
+                        <div class="bug-info">
+                            <h4>${escapeHtml(bug.title || 'Untitled bug')}</h4>
+                            ${bug.description ? `<p>${escapeHtml(bug.description)}</p>` : ''}
+                            <p>Status: <span class="status-badge">${escapeHtml(statusUpper)}</span> · Release: <strong>${escapeHtml(relText)}</strong></p>
+                            <p class="bug-meta">Bug #${bug.id}</p>
+                        </div>
+                        <div class="card-footer">
+                            ${nextBtnHtml}
+                            ${detachBtnHtml}
+                            <button class="delete-btn" onclick="deleteBug(${bug.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderReleases() {
+            renderDeadlineBanner(releasesCache);
+            const listElement = document.getElementById('releasesList');
+            listElement.innerHTML = '';
+
+            if (releasesCache.length === 0) {
+                listElement.innerHTML = '<div class="empty-state">No releases yet for this service. Click «+ New Release» to add one.</div>';
+                return;
+            }
+
+            releasesCache.forEach(release => {
+                const statusUpper = String(release.status || 'DRAFT').toUpperCase();
+                const statusCssClass = `status-${statusUpper.toLowerCase()}`;
+                const reached = isDeadlineReached(release);
+                const releaseBugs = getReleaseBugs(release.id);
+                const hasBugs = releaseBugs.length > 0;
+
+                const formattedCreated = release.created_at
+                    ? new Date(release.created_at).toLocaleString()
+                    : 'N/A';
+
+                let deadlineHtml = '';
+                if (statusUpper === 'TESTING' && release.deadline) {
+                    deadlineHtml = `<p class="release-deadline ${reached ? 'reached' : ''}">Deadline: ${escapeHtml(release.deadline)}${reached ? ' — дедлайн наступил' : ''}</p>`;
                 }
 
-                releasesCache.forEach(release => {
-                    const statusUpper = String(release.status || 'DRAFT').toUpperCase();
-                    const statusCssClass = `status-${statusUpper.toLowerCase()}`;
-                    const reached = isDeadlineReached(release);
+                const bugWarningHtml = hasBugs
+                    ? `<p class="bug-warning">Есть баги (${releaseBugs.length}) — смена статуса релиза заблокирована</p>`
+                    : '';
 
-                    const formattedCreated = release.created_at
-                        ? new Date(release.created_at).toLocaleString()
-                        : 'N/A';
+                const statusActionHtml = IS_ADMIN
+                    ? `<button class="status-btn" ${hasBugs ? 'disabled title="Нельзя менять статус релиза при наличии багов"' : ''} onclick="openStatusModal(${release.id})">Change Status</button>`
+                    : '';
 
-                    let deadlineHtml = '';
-                    if (statusUpper === 'TESTING' && release.deadline) {
-                        deadlineHtml = `<p class="release-deadline ${reached ? 'reached' : ''}">Deadline: ${escapeHtml(release.deadline)}${reached ? ' — дедлайн наступил' : ''}</p>`;
-                    }
-
-                    const statusActionHtml = IS_ADMIN
-                        ? `<button class="status-btn" onclick="openStatusModal(${release.id})">Change Status</button>`
-                        : '';
-
-                    listElement.innerHTML += `
-                        <div class="release-card">
-                            <div class="release-info">
-                                <h4>Version: ${escapeHtml(release.version || 'Unknown')}</h4>
-                                <p>Status: <span class="status-badge ${statusCssClass}">${escapeHtml(statusUpper)}</span></p>
-                                ${deadlineHtml}
-                                <p class="release-time">Created: ${escapeHtml(formattedCreated)}</p>
-                            </div>
-                            <div class="card-footer">
-                                ${statusActionHtml}
-                                <button class="delete-btn" onclick="deleteRelease(${release.id})">Delete</button>
-                            </div>
+                listElement.innerHTML += `
+                    <div class="release-card">
+                        <div class="release-info">
+                            <h4>Version: ${escapeHtml(release.version || 'Unknown')}</h4>
+                            <p>Status: <span class="status-badge ${statusCssClass}">${escapeHtml(statusUpper)}</span></p>
+                            ${deadlineHtml}
+                            ${bugWarningHtml}
+                            <p class="release-time">Created: ${escapeHtml(formattedCreated)}</p>
                         </div>
-                    `;
-                });
+                        <div class="card-footer">
+                            <button class="status-btn" onclick="openBugsForRelease(${release.id})">Bugs (${releaseBugs.length})</button>
+                            ${statusActionHtml}
+                            <button class="delete-btn" onclick="deleteRelease(${release.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function loadReleases() {
+            try {
+                const [relRes, bugsRes] = await Promise.all([
+                    fetch(`${API_URL}/services/${SERVICE_ID}/releases`),
+                    fetch(`${API_URL}/bugs?service_id=${SERVICE_ID}`)
+                ]);
+
+                const releases = await relRes.json();
+                const bugsData = await bugsRes.json();
+
+                releasesCache = Array.isArray(releases) ? releases : [];
+                bugsCache = Array.isArray(bugsData.bugs) ? bugsData.bugs : (Array.isArray(bugsData) ? bugsData : []);
+
+                populateReleaseSelects();
+                renderReleases();
+                if (activeTab === 'bugs') {
+                    renderBugs();
+                }
             } catch (error) {
                 console.error('Error loading releases:', error);
                 document.getElementById('releasesList').innerHTML = '<div class="empty-state" style="color: #d9534f;">Backend connection error</div>';
@@ -512,6 +766,21 @@
         function closeCreateModal() {
             document.getElementById('createModalOverlay').style.display = 'none';
             document.getElementById('releaseVersion').value = '';
+        }
+
+        function openCreateBugModal() {
+            const filterVal = document.getElementById('bugReleaseFilter').value;
+            const modalSelect = document.getElementById('bugReleaseSelect');
+            if (filterVal) {
+                modalSelect.value = filterVal;
+            }
+            document.getElementById('createBugModalOverlay').style.display = 'flex';
+        }
+
+        function closeCreateBugModal() {
+            document.getElementById('createBugModalOverlay').style.display = 'none';
+            document.getElementById('bugTitle').value = '';
+            document.getElementById('bugDescription').value = '';
         }
 
         function toggleDeadlineField() {
@@ -532,6 +801,11 @@
         function openStatusModal(releaseId) {
             if (!IS_ADMIN) {
                 alert('Только администратор может менять статус релиза.');
+                return;
+            }
+
+            if (getReleaseBugs(releaseId).length > 0) {
+                alert('Нельзя менять статус релиза, пока к нему привязаны баги.');
                 return;
             }
 
@@ -567,16 +841,11 @@
                 return;
             }
 
-            const payload = {
-                service_id: SERVICE_ID,
-                version
-            };
-
             try {
                 const response = await fetch(`${API_URL}/releases`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({ service_id: SERVICE_ID, version })
                 });
 
                 if (response.ok) {
@@ -591,16 +860,113 @@
             }
         }
 
+        async function createBug() {
+            const title = document.getElementById('bugTitle').value.trim();
+            const description = document.getElementById('bugDescription').value.trim() || null;
+            const releaseIdRaw = document.getElementById('bugReleaseSelect').value;
+
+            if (!title) {
+                alert('Please enter a bug title!');
+                return;
+            }
+
+            const payload = {
+                service_id: SERVICE_ID,
+                title,
+                description,
+                release_id: releaseIdRaw ? Number(releaseIdRaw) : null
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/bugs`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    closeCreateBugModal();
+                    await loadBugs();
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + (err.error || 'Failed to create bug'));
+                }
+            } catch (error) {
+                console.error('Error creating bug:', error);
+            }
+        }
+
+        async function advanceBugStatus(bugId, nextStatus) {
+            try {
+                const response = await fetch(`${API_URL}/bugs/${bugId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: nextStatus })
+                });
+
+                if (response.ok) {
+                    await loadBugs();
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + (err.error || 'Failed to update bug status'));
+                }
+            } catch (error) {
+                console.error('Error updating bug status:', error);
+            }
+        }
+
+        async function detachBugFromRelease(bugId) {
+            try {
+                const response = await fetch(`${API_URL}/bugs/${bugId}/release`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadBugs();
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + (err.error || 'Failed to unlink release'));
+                }
+            } catch (error) {
+                console.error('Error detaching bug:', error);
+            }
+        }
+
+        async function deleteBug(bugId) {
+            if (!confirm('Delete this bug?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/bugs/${bugId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadBugs();
+                } else {
+                    alert('Failed to delete bug');
+                }
+            } catch (error) {
+                console.error('Error deleting bug:', error);
+            }
+        }
+
         async function saveNewStatus() {
             if (!IS_ADMIN) {
                 alert('Только администратор может менять статус релиза.');
                 return;
             }
 
+            if (!currentEditingReleaseId) return;
+
+            if (getReleaseBugs(currentEditingReleaseId).length > 0) {
+                alert('Нельзя менять статус релиза, пока к нему привязаны баги.');
+                return;
+            }
+
             const status = document.getElementById('newStatusSelect').value;
             const localDeadline = document.getElementById('deadlineInput').value;
 
-            if (!status || !currentEditingReleaseId) return;
+            if (!status) return;
 
             const payload = { status };
 

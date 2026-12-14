@@ -3,7 +3,7 @@ import traceback
 from flask import request, jsonify, current_app
 from flask_login import login_required, current_user
 
-from app.models.models import db, Service, Release, CalendarEvent
+from app.models.models import db, Service, Release, CalendarEvent, Bug
 from app.models.enums import Status_variable as statuses
 from app.procedures.api import api_bp
 
@@ -149,6 +149,13 @@ def update_release_status(release_id):
         return jsonify({'error': 'Переводить релизы в другие статусы может только администратор'}), 403
 
     release = db.get_or_404(Release, release_id)
+
+    bugs_count = Bug.query.filter_by(release_id=release.id).count()
+    if bugs_count > 0:
+        return jsonify({
+            'error': f'Нельзя менять статус релиза, пока к нему привязаны баги ({bugs_count})'
+        }), 400
+
     data = request.get_json() or {}
 
     raw_status = data.get('status')

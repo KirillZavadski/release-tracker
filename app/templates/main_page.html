@@ -24,6 +24,33 @@
             flex-direction: column;
             min-height: 100vh;
             box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Background layer: solid color or mirrored camera */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-color: var(--bg-color);
+            overflow: hidden;
+        }
+
+        .bg-camera-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            display: none;
+        }
+
+        body.camera-bg-active .bg-camera-video {
+            display: block;
+        }
+
+        body.camera-bg-active .glass-surface {
+            background-color: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(6px);
         }
 
         .main-container {
@@ -46,11 +73,26 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-            margin-bottom: 24px;
+            margin-bottom: 14px;
         }
 
-        /* Button + New (on the left) */
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Button + New */
         .new-btn {
             background-color: var(--accent-color);
             color: white;
@@ -76,7 +118,39 @@
             letter-spacing: -0.5px;
         }
 
-        /* Profile icon (on the right) */
+        /* Background switcher */
+        .bg-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+
+        .bg-switcher select {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px 8px;
+            background-color: #ffffff;
+            color: var(--text-color);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .bg-switcher input[type="color"] {
+            width: 26px;
+            height: 24px;
+            padding: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+        }
+
+        /* Profile icon */
         .profile-link {
             width: 40px;
             height: 40px;
@@ -226,7 +300,7 @@
             background-color: #fdf2f2;
         }
 
-        /* Welcome card for unauthenticated users (matching sketch) */
+        /* Welcome card for unauthenticated users */
         .welcome-card-container {
             display: flex;
             justify-content: center;
@@ -273,6 +347,7 @@
             justify-content: center;
             align-items: center;
             backdrop-filter: blur(2px);
+            z-index: 1000;
         }
 
         .modal {
@@ -364,13 +439,17 @@
 </head>
 <body>
 
+    <div class="bg-layer">
+        <video id="bgCameraVideo" class="bg-camera-video" autoplay playsinline muted></video>
+    </div>
+
     <div class="main-container">
         <!-- Top navigation panel -->
-        <div class="top-nav" id="topNav">
+        <div class="top-nav glass-surface" id="topNav">
             <!-- Динамически заполняется через JS в зависимости от авторизации -->
         </div>
 
-        <!-- Контентная область (динамическая: либо дашборд сервисов, либо приветственная карточка) -->
+        <!-- Контентная область -->
         <div id="contentArea" style="display: flex; flex-direction: column; flex: 1;">
             <div class="empty-state">Loading...</div>
         </div>
@@ -399,12 +478,107 @@
 
     <script>
         const API_URL = '/api';
+        const BG_COLOR_KEY = 'rt_bg_color';
+
         let editingServiceId = null;
         let isAdmin = false;
         let usersList = [];
         let isAuthenticated = false;
+        let cameraStream = null;
+        let currentBgMode = 'color';
+        let currentBgColor = localStorage.getItem(BG_COLOR_KEY) || '#f7f6f2';
+
+        function applySolidColor(color) {
+            currentBgColor = color;
+            document.documentElement.style.setProperty('--bg-color', color);
+            localStorage.setItem(BG_COLOR_KEY, color);
+            const picker = document.getElementById('bgColorPicker');
+            if (picker) picker.value = color;
+        }
+
+        function stopCamera() {
+            const video = document.getElementById('bgCameraVideo');
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            if (video) video.srcObject = null;
+            document.body.classList.remove('camera-bg-active');
+        }
+
+        async function startCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Браузер не поддерживает доступ к камере.');
+                return false;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user' },
+                    audio: false
+                });
+                const video = document.getElementById('bgCameraVideo');
+                video.srcObject = cameraStream;
+                document.body.classList.add('camera-bg-active');
+                return true;
+            } catch (err) {
+                console.error('Camera background error:', err);
+                alert('Не удалось включить камеру для фона.');
+                return false;
+            }
+        }
+
+        async function handleBgModeChange() {
+            const modeSelect = document.getElementById('bgModeSelect');
+            const colorPicker = document.getElementById('bgColorPicker');
+            const mode = modeSelect.value;
+
+            if (mode === 'camera') {
+                if (colorPicker) colorPicker.style.display = 'none';
+                const ok = await startCamera();
+                if (!ok) {
+                    currentBgMode = 'color';
+                    modeSelect.value = 'color';
+                    if (colorPicker) colorPicker.style.display = 'inline-block';
+                    return;
+                }
+                currentBgMode = 'camera';
+            } else {
+                currentBgMode = 'color';
+                if (colorPicker) {
+                    colorPicker.style.display = 'inline-block';
+                    applySolidColor(colorPicker.value);
+                }
+                stopCamera();
+            }
+        }
+
+        function handleBgColorChange() {
+            const picker = document.getElementById('bgColorPicker');
+            if (picker) {
+                applySolidColor(picker.value);
+            }
+        }
+
+        function renderBgSwitcherHtml() {
+            const isCam = currentBgMode === 'camera';
+            return `
+                <div class="bg-switcher">
+                    <label for="bgModeSelect">BG:</label>
+                    <select id="bgModeSelect" onchange="handleBgModeChange()">
+                        <option value="color" ${!isCam ? 'selected' : ''}>Solid</option>
+                        <option value="camera" ${isCam ? 'selected' : ''}>Mirror Cam</option>
+                    </select>
+                    <input type="color" id="bgColorPicker" value="${currentBgColor}" title="Solid background color" style="${isCam ? 'display: none;' : ''}" onchange="handleBgColorChange()">
+                </div>
+            `;
+        }
+
+        window.addEventListener('beforeunload', stopCamera);
 
         async function initApp() {
+            applySolidColor(currentBgColor);
+
             try {
                 const response = await fetch(`${API_URL}/services`);
                 
@@ -415,7 +589,6 @@
                 }
 
                 if (!response.ok) {
-                    // Если запрос вернул ошибку доступа, считаем пользователя неавторизованным
                     isAuthenticated = false;
                     renderGuestView();
                     return;
@@ -424,7 +597,6 @@
                 isAuthenticated = true;
                 const services = await response.json();
                 
-                // Проверяем также, является ли пользователь админом
                 await checkAdminStatus();
                 
                 renderDashboardView(services);
@@ -454,24 +626,26 @@
             }
         }
 
-        // Рендер интерфейса для гостя (неавторизованного)
         function renderGuestView() {
-            // Навигационная панель с кнопками Register и Log in
             const nav = document.getElementById('topNav');
             nav.innerHTML = `
-                <button class="new-btn" style="visibility: hidden; pointer-events: none;">+ New</button>
+                <div class="nav-left">
+                    <button class="new-btn" style="visibility: hidden; pointer-events: none;">+ New</button>
+                </div>
                 <h1 class="app-title">Release Tracker</h1>
-                <div class="auth-buttons-top">
-                    <a href="/register" class="auth-btn-top btn-register-top">Register</a>
-                    <a href="/login" class="auth-btn-top btn-login-top">Log in</a>
+                <div class="nav-right">
+                    ${renderBgSwitcherHtml()}
+                    <div class="auth-buttons-top">
+                        <a href="/register" class="auth-btn-top btn-register-top">Register</a>
+                        <a href="/login" class="auth-btn-top btn-login-top">Log in</a>
+                    </div>
                 </div>
             `;
 
-            // Центральная карточка приветствия (как на эскизе)
             const content = document.getElementById('contentArea');
             content.innerHTML = `
                 <div class="welcome-card-container">
-                    <div class="welcome-card">
+                    <div class="welcome-card glass-surface">
                         <h2>Welcome<br>To<br>Release Tracker</h2>
                         <p>Please log in or register to manage your services and releases.</p>
                     </div>
@@ -479,21 +653,23 @@
             `;
         }
 
-        // Рендер дашборда для авторизованного пользователя
         function renderDashboardView(services) {
-            // Навигационная панель с кнопкой создания и иконкой профиля
             const nav = document.getElementById('topNav');
             nav.innerHTML = `
-                <button class="new-btn" onclick="openCreateModal()">+ New</button>
+                <div class="nav-left">
+                    <button class="new-btn" onclick="openCreateModal()">+ New</button>
+                </div>
                 <h1 class="app-title">Release Tracker</h1>
-                <a href="/profile" class="profile-link" title="Profile">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                    </svg>
-                </a>
+                <div class="nav-right">
+                    ${renderBgSwitcherHtml()}
+                    <a href="/profile" class="profile-link" title="Profile">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </a>
+                </div>
             `;
 
-            // Сетка сервисов
             const content = document.getElementById('contentArea');
             content.innerHTML = `
                 <div class="services-grid" id="servicesList"></div>
@@ -510,7 +686,7 @@
                 const safeUrl = (service.repository_url || '').replace(/'/g, "\\'");
 
                 listElement.innerHTML += `
-                    <div class="service-card" onclick="goToReleases(${service.id})">
+                    <div class="service-card glass-surface" onclick="goToReleases(${service.id})">
                         <div class="service-info">
                             <strong>${service.name}</strong>
                             <a href="${service.repository_url}" target="_blank" onclick="event.stopPropagation()">${service.repository_url || ''}</a>

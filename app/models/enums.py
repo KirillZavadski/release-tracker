@@ -5,3 +5,10 @@ class Status_variable(str, Enum):
     TESTING = "Testing"
     DEPLOYED = "Deployed"
     DEPRECATED = "Deprecated"
+
+class BugStatus(str, Enum):
+    OPEN = "OPEN"
+    IN_PROGRESS = "IN_PROGRESS"
+    IN_TESTING = "IN_TESTING"
+    FIXED = "FIXED"
+    CLOSED = "CLOSED"

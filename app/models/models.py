@@ -5,6 +5,7 @@ from sqlalchemy import String, Text, ForeignKey, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.enums import Status_variable as statuses
+from app.models.enums import BugStatus
 
 db = SQLAlchemy()
 
@@ -90,3 +91,69 @@ class CalendarEvent(db.Model):
     release = db.relationship("Release", backref=db.backref("calendar_events", cascade="all, delete-orphan"))
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class Bug(db.Model):
+    __tablename__ = 'bugs'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    status: Mapped[BugStatus] = mapped_column(
+        db.Enum(BugStatus),
+        default=BugStatus.OPEN,
+        nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(default=datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(
+        default=datetime.now(UTC),
+        onupdate=datetime.now(UTC)
+    )
+
+    service_id: Mapped[int] = mapped_column(ForeignKey('services.id', ondelete='CASCADE'))
+    release_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey('releases.id', ondelete='SET NULL'),
+        nullable=True
+    )
+    reporter_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey('users.id', ondelete='SET NULL'),
+        nullable=True
+    )
+    assignee_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey('users.id', ondelete='SET NULL'),
+        nullable=True
+    )
+
+    service: Mapped['Service'] = relationship(
+        'Service',
+        backref=db.backref('bugs', cascade='all, delete-orphan', lazy=True)
+    )
+    release: Mapped[Optional['Release']] = relationship(
+        'Release',
+        backref=db.backref('bugs', lazy=True)
+    )
+    reporter: Mapped[Optional['User']] = relationship(
+        'User',
+        foreign_keys=[reporter_id],
+        backref=db.backref('reported_bugs', lazy='dynamic')
+    )
+    assignee: Mapped[Optional['User']] = relationship(
+        'User',
+        foreign_keys=[assignee_id],
+        backref=db.backref('assigned_bugs', lazy='dynamic')
+    )
+
+    def to_dict(self) -> dict:
+        status_value = self.status.value if isinstance(self.status, BugStatus) else self.status
+        return {
+            'id': self.id,
+            'title': self.title,
+            'description': self.description,
+            'status': status_value,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None,
+            'service_id': self.service_id,
+            'release_id': self.release_id,
+            'reporter_id': self.reporter_id,
+            'assignee_id': self.assignee_id,
+        }
